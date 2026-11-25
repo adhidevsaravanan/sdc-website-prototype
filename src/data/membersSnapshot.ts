@@ -1,13 +1,4 @@
-import type { Member, Advisor } from '../types';
-
-export const advisorsSnapshot: Advisor[] = [
-  {
-    name: 'Dr. Faculty Advisor',
-    title: 'Staff Advisor',
-    department: 'Computer Science & Engineering',
-    photo: 'https://sdccit.vercel.app/assets/img/logo.png',
-  },
-];
+import type { Member } from '../types';
 
 export const membersSnapshot: Member[] = [
   { name: 'Sarvesh PV', role: 'Chief Architect', department: 'M.Sc AIML', academicYear: '2025-2026' },

@@ -2,137 +2,177 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
 import { useMembers } from '../../hooks/useMembers';
-import { TiltedCard } from '../reactbits/TiltedCard';
 import { MemberModal } from '../modals/MemberModal';
+import { SectionHeading } from '../layout/SectionHeading';
 import type { Member } from '../../types';
 
 const years = ['2025-2026', '2024-2025'] as const;
 
-function getInitials(name: string) {
-  return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+const roleOrder = [
+  'Chief Architect',
+  'Executive Director',
+  'Lead Developer',
+  'Lead Designer',
+  'Events Lead',
+  'Community Lead',
+];
+
+function normalizeRole(role: string) {
+  const found = roleOrder.find(lead => role.toLowerCase().includes(lead.toLowerCase()));
+  if (found) return found;
+  const cleaned = role.trim().replace(/\s+/g, ' ');
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
 }
 
-const gradients: Record<string, string> = {
-  'Chief Architect': 'from-violet-600 to-indigo-600',
-  'Executive Director': 'from-indigo-600 to-cyan-600',
-  'Lead Developer': 'from-cyan-600 to-teal-600',
-  'Lead Designer': 'from-fuchsia-600 to-pink-600',
-  'Events Lead': 'from-orange-500 to-amber-500',
-  'Community Lead': 'from-emerald-500 to-green-600',
-};
+function initials(name: string) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .map(part => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
 
-function getRoleGradient(role: string) {
-  return gradients[role] || 'from-accent-600 to-cyan-600';
+function Avatar({ member, className = '' }: { member: Member; className?: string }) {
+  if (member.photo) {
+    return (
+      <img
+        src={member.photo}
+        alt={member.name}
+        loading="lazy"
+        decoding="async"
+        className={clsx('h-full w-full object-cover', className)}
+      />
+    );
+  }
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-brand-violet/15 font-display text-lg font-bold text-brand-text">
+      {initials(member.name)}
+    </div>
+  );
 }
 
 export function Team() {
-  const [year, setYear] = useState<typeof years[number]>('2025-2026');
+  const [year, setYear] = useState<(typeof years)[number]>('2025-2026');
   const { members, loading } = useMembers(year);
   const [selected, setSelected] = useState<Member | null>(null);
 
+  const leads = members.filter(member => roleOrder.includes(normalizeRole(member.role)));
+  const rest = members.filter(member => !roleOrder.includes(normalizeRole(member.role)));
+
   return (
-    <section id="team" className="section-padding relative overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <section id="team" className="section-block border-y border-line/10 bg-surface">
+      <div className="container-page">
+        <SectionHeading
+          variant="split"
+          eyebrow="05 / Team"
+          title={
+            <>
+              The people doing the work<span className="text-brand-text">.</span>
+            </>
+          }
+          intro="A rotating crew of students who plan, build, design, photograph, recruit and occasionally sleep."
+        />
 
-      <div className="section-container">
-        {/* Header */}
-        <motion.div
-          className="text-center mb-10"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="inline-block px-3 py-1 rounded-full border border-white/10 bg-white/5 text-white/50 text-xs font-medium mb-4">
-            Team
-          </span>
-          <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-5">
-            Meet the{' '}
-            <span className="gradient-text">builders</span>
-          </h2>
-          <p className="text-white/55 max-w-xl mx-auto text-base text-balance">
-            A diverse team of coders, designers, and problem-solvers shaping the future of SDC.
-          </p>
-        </motion.div>
-
-        {/* Year switcher */}
-        <div className="flex justify-center mb-10">
-          <div className="flex items-center gap-1 p-1 rounded-xl border border-white/10 bg-white/[0.03]">
-            {years.map(y => (
-              <button
-                key={y}
-                onClick={() => setYear(y)}
+        <div className="mt-9 flex flex-wrap gap-6 border-b border-line/15">
+          {years.map(y => (
+            <button
+              key={y}
+              onClick={() => setYear(y)}
+              aria-current={year === y ? 'true' : undefined}
+              className={clsx(
+                'relative pb-3 font-mono text-xs uppercase tracking-[0.14em] transition-colors',
+                year === y ? 'text-ink' : 'text-muted hover:text-ink',
+              )}
+            >
+              {y}
+              <span
                 className={clsx(
-                  'px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200',
-                  year === y
-                    ? 'bg-accent-600 text-white shadow-lg shadow-accent-600/25'
-                    : 'text-white/50 hover:text-white',
+                  'absolute inset-x-0 -bottom-px h-[2px] origin-left bg-brand-violet transition-transform duration-300',
+                  year === y ? 'scale-x-100' : 'scale-x-0',
                 )}
-              >
-                {y}
-              </button>
-            ))}
-          </div>
+              />
+            </button>
+          ))}
         </div>
 
-        {/* Loading shimmer */}
         {loading && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 animate-pulse">
-                <div className="w-14 h-14 rounded-xl bg-white/8 mx-auto mb-3" />
-                <div className="h-3 bg-white/8 rounded w-3/4 mx-auto mb-2" />
-                <div className="h-2 bg-white/5 rounded w-1/2 mx-auto" />
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="card h-40 animate-pulse p-3">
+                <div className="h-full w-full bg-surface-2" />
               </div>
             ))}
           </div>
         )}
 
-        {/* Members grid */}
         {!loading && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {members.map((member, i) => (
-              <motion.div
-                key={member._id || member.name}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04, duration: 0.4 }}
-              >
-                <TiltedCard>
-                  <button
-                    onClick={() => setSelected(member)}
-                    className="w-full text-center group p-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06] transition-all duration-300"
+          <>
+            {leads.length > 0 && (
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {leads.map((member, i) => (
+                  <motion.div
+                    key={member._id || member.name}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(i * 0.04, 0.3), duration: 0.4 }}
                   >
-                    {/* Avatar */}
-                    <div className="mx-auto mb-3 relative w-14 h-14">
-                      {member.photo ? (
-                        <img
-                          src={member.photo}
-                          alt={member.name}
-                          className="w-14 h-14 rounded-xl object-cover ring-1 ring-white/10 group-hover:ring-accent-500/40 transition-all duration-300"
-                        />
-                      ) : (
-                        <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${getRoleGradient(member.role)} flex items-center justify-center ring-1 ring-white/10 group-hover:ring-accent-500/40 transition-all duration-300`}>
-                          <span className="text-white font-bold text-sm">{getInitials(member.name)}</span>
-                        </div>
-                      )}
-                    </div>
+                    <button
+                      onClick={() => setSelected(member)}
+                      className="group image-hover relative block aspect-[4/5] w-full border border-line/15 text-left"
+                    >
+                      <Avatar member={member} />
+                      <div className="absolute inset-0 z-10 bg-gradient-to-t from-ink/80 via-ink/5 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 z-20 p-5">
+                        <p className="font-display text-xl font-bold leading-tight text-white">{member.name}</p>
+                        <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/75">
+                          {normalizeRole(member.role)}
+                        </p>
+                      </div>
+                      <span className="absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center border border-white/30 bg-ink/30 font-mono text-[10px] text-white">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                    </button>
+                  </motion.div>
+                ))}
+              </div>
+            )}
 
-                    <p className="text-white text-xs font-semibold leading-snug mb-1 group-hover:text-accent-300 transition-colors duration-200">
-                      {member.name}
-                    </p>
-                    <p className="text-white/40 text-xs">{member.role}</p>
-                  </button>
-                </TiltedCard>
-              </motion.div>
-            ))}
-          </div>
-        )}
+            {rest.length > 0 && (
+              <div className="mt-10">
+                <p className="eyebrow mb-4">And the rest of the crew</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  {rest.map((member, i) => (
+                    <motion.button
+                      key={member._id || member.name}
+                      onClick={() => setSelected(member)}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(i * 0.02, 0.3), duration: 0.35 }}
+                      className="card group flex items-center gap-3 p-3 text-left transition-colors hover:border-brand-violet/50"
+                    >
+                      <div className="image-hover h-12 w-12 flex-none">
+                        <Avatar member={member} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold">{member.name}</p>
+                        <p className="mt-0.5 truncate font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                          {normalizeRole(member.role)}
+                        </p>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            )}
 
-        {!loading && members.length === 0 && (
-          <div className="text-center py-16 text-white/30 text-sm">
-            No members found for {year}.
-          </div>
+            {members.length === 0 && (
+              <div className="card mt-10 p-10 text-center text-sm text-muted">
+                No team records yet for {year}.
+              </div>
+            )}
+          </>
         )}
       </div>
 

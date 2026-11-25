@@ -1,16 +1,18 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, Moon, Sun } from 'lucide-react';
-import { useTheme } from '../../hooks/useTheme';
+import { useEffect, useState } from 'react';
+import { Menu, X, Moon, Sun, ArrowUpRight } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useTheme } from '../../hooks/useTheme';
 
 const navLinks = [
   { label: 'About', href: '#about' },
-  { label: 'What We Do', href: '#tracks' },
+  { label: 'What we do', href: '#tracks' },
   { label: 'Events', href: '#events' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'Team', href: '#team' },
   { label: 'Contact', href: '#contact' },
 ];
+
+const communityLink = 'https://chat.whatsapp.com/EKl8yJvsfxgG41yllfgRNH';
 
 export function Navbar() {
   const { isDark, toggle } = useTheme();
@@ -19,149 +21,163 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    if (menuOpen) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = '';
-    return () => { document.body.style.overflow = ''; };
+    const sections = navLinks
+      .map(link => document.querySelector(link.href))
+      .filter((el): el is Element => el !== null);
+
+    if (!sections.length) return;
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries.filter(entry => entry.isIntersecting);
+        if (visible.length) {
+          setActiveSection(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
+    );
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [menuOpen]);
 
   const handleNavClick = (href: string) => {
     setMenuOpen(false);
-    setActiveSection(href.slice(1));
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActiveSection(href);
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
     <>
       <header
         className={clsx(
-          'fixed top-0 inset-x-0 z-50 transition-all duration-500',
+          'fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300',
           scrolled
-            ? 'backdrop-blur-xl bg-black/40 dark:bg-black/40 border-b border-white/[0.06] shadow-xl shadow-black/20'
-            : 'bg-transparent',
+            ? 'border-line/10 bg-canvas/90 backdrop-blur-md'
+            : 'border-transparent bg-transparent',
         )}
       >
-        <div className="section-container">
-          <nav className="flex items-center justify-between h-16">
-            {/* Logo */}
+        <div className="container-page">
+          <nav className="flex h-[72px] items-center justify-between gap-4" aria-label="Main navigation">
             <a
               href="#"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="flex items-center gap-2.5 group"
+              onClick={event => {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="group flex items-center gap-2.5"
             >
               <img
                 src="/assets/logo.png"
-                alt="SDC Logo"
-                className="w-9 h-9 object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300"
+                alt=""
+                className="h-8 w-auto transition-[filter] duration-300 group-hover:brightness-110"
               />
-              <span className="font-bold text-sm tracking-tight text-white/90 group-hover:text-white transition-colors hidden sm:block">
-                Student Developers Cell
+              <span className="font-display text-base font-bold tracking-tight">
+                SDC<span className="text-brand-text">.</span>
               </span>
-              <span className="font-bold text-sm tracking-tight text-white/90 group-hover:text-white transition-colors sm:hidden">
-                SDC
+              <span className="hidden h-4 w-px bg-line/20 sm:block" />
+              <span className="hidden text-xs font-medium text-muted sm:block">
+                Students' Developers Cell, CIT
               </span>
             </a>
 
-            {/* Desktop nav */}
-            <ul className="hidden lg:flex items-center gap-1">
-              {navLinks.map(link => (
+            <ul className="hidden items-center gap-1 lg:flex">
+              {navLinks.map((link, i) => (
                 <li key={link.href}>
                   <button
                     onClick={() => handleNavClick(link.href)}
+                    aria-current={activeSection === link.href ? 'true' : undefined}
                     className={clsx(
-                      'px-3 py-1.5 text-sm font-medium rounded-lg transition-all duration-200',
-                      activeSection === link.href.slice(1)
-                        ? 'text-white bg-white/10'
-                        : 'text-white/60 hover:text-white hover:bg-white/8',
+                      'relative px-3 py-2 text-[13px] font-semibold transition-colors',
+                      activeSection === link.href ? 'text-ink' : 'text-muted hover:text-ink',
                     )}
                   >
                     {link.label}
+                    <span
+                      className={clsx(
+                        'absolute inset-x-3 -bottom-0.5 h-[2px] origin-left bg-brand-violet transition-transform duration-300',
+                        activeSection === link.href ? 'scale-x-100' : 'scale-x-0',
+                      )}
+                    />
+                    <span className="sr-only">{i + 1}</span>
                   </button>
                 </li>
               ))}
             </ul>
 
-            {/* Right actions */}
             <div className="flex items-center gap-2">
-              {/* Theme toggle */}
               <button
                 onClick={toggle}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200"
-                aria-label="Toggle theme"
+                className="flex h-9 w-9 items-center justify-center border border-line/15 text-muted transition-colors hover:border-brand-violet hover:text-ink"
+                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               >
-                {isDark ? <Sun size={16} /> : <Moon size={16} />}
+                {isDark ? <Sun size={15} /> : <Moon size={15} />}
               </button>
-
-              {/* CTA */}
-              <a
-                href="https://chat.whatsapp.com/EKl8yJvsfxgG41yllfgRNH"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:flex btn-primary text-xs px-4 py-2"
-              >
-                Join Community
+              <a href={communityLink} target="_blank" rel="noopener noreferrer" className="btn-primary hidden !px-4 !py-2 text-xs sm:inline-flex">
+                Join us <ArrowUpRight size={14} />
               </a>
-
-              {/* Mobile menu toggle */}
               <button
-                onClick={() => setMenuOpen(o => !o)}
-                className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200"
-                aria-label="Toggle menu"
+                onClick={() => setMenuOpen(open => !open)}
+                className="flex h-9 w-9 items-center justify-center border border-line/15 text-ink lg:hidden"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={menuOpen}
               >
-                {menuOpen ? <X size={18} /> : <Menu size={18} />}
+                {menuOpen ? <X size={17} /> : <Menu size={17} />}
               </button>
             </div>
           </nav>
         </div>
       </header>
 
-      {/* Mobile drawer */}
       <div
         className={clsx(
-          'fixed inset-0 z-40 lg:hidden transition-all duration-300',
-          menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
+          'fixed inset-0 z-40 transition-opacity duration-300 lg:hidden',
+          menuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
         )}
       >
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
+        <button
+          aria-label="Close navigation"
+          onClick={() => setMenuOpen(false)}
+          className="absolute inset-0 bg-ink/50 backdrop-blur-sm"
+        />
         <div
           className={clsx(
-            'absolute top-0 right-0 h-full w-72 bg-surface-1 border-l border-white/10 p-6 pt-20 transition-transform duration-300',
+            'absolute right-0 top-0 flex h-full w-[min(88vw,340px)] flex-col border-l border-line/15 bg-surface p-7 pt-24 transition-transform duration-300',
             menuOpen ? 'translate-x-0' : 'translate-x-full',
           )}
         >
+          <p className="eyebrow mb-6">Navigate</p>
           <ul className="space-y-1">
-            {navLinks.map(link => (
+            {navLinks.map((link, i) => (
               <li key={link.href}>
                 <button
                   onClick={() => handleNavClick(link.href)}
-                  className="w-full text-left px-4 py-3 text-white/70 hover:text-white hover:bg-white/8 rounded-xl transition-all duration-200 text-sm font-medium"
+                  className="group flex w-full items-baseline gap-4 border-b border-line/10 py-3 text-left"
                 >
-                  {link.label}
+                  <span className="font-mono text-[11px] text-brand-text">0{i + 1}</span>
+                  <span className="font-display text-2xl font-bold text-ink group-hover:text-brand-text">
+                    {link.label}
+                  </span>
                 </button>
               </li>
             ))}
           </ul>
-          <div className="mt-6">
-            <a
-              href="https://chat.whatsapp.com/EKl8yJvsfxgG41yllfgRNH"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary w-full justify-center text-sm"
-            >
-              Join Community
-            </a>
-          </div>
-          <div className="mt-4 flex items-center justify-center gap-4 pt-4 border-t border-white/10">
-            <a href="https://www.instagram.com/sdc_cit/" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors text-xs">Instagram</a>
-            <span className="text-white/20">·</span>
-            <a href="https://www.linkedin.com/company/sdc-cit/" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors text-xs">LinkedIn</a>
-          </div>
+          <a href={communityLink} target="_blank" rel="noopener noreferrer" className="btn-primary mt-8 justify-center">
+            Join the community <ArrowUpRight size={15} />
+          </a>
+          <p className="eyebrow mt-auto pt-8">CIT · Coimbatore</p>
         </div>
       </div>
     </>

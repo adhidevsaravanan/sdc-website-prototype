@@ -1,134 +1,167 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { InfiniteMarquee } from '../reactbits/InfiniteMarquee';
+import { useEffect, useState } from 'react';
+import { X, ArrowLeft, ArrowRight } from 'lucide-react';
+import { SectionHeading } from '../layout/SectionHeading';
 
 const API_URL = 'https://sdc-website-u0qe.onrender.com/event-images';
 
-const galleryFallback = [
-  'Circuit Carnival',
-  'Code Royale',
-  'SIH Workshop',
-  'Memeathon',
-  'Code Relay',
-  'Code Clash',
-  'Code Clash Finale',
-  'CodePrix',
-  'Inauguration',
-];
+interface GalleryImg {
+  image: string;
+  title?: string;
+}
 
-interface GalleryImg { image: string; title?: string; }
+const spanClasses = [
+  'col-span-2 row-span-2',
+  'col-span-2',
+  'col-span-1',
+  'col-span-1',
+  'col-span-1',
+  'col-span-1',
+];
 
 export function Gallery() {
   const [images, setImages] = useState<GalleryImg[]>([]);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [active, setActive] = useState<number | null>(null);
 
   useEffect(() => {
     fetch(API_URL)
-      .then(r => r.json())
-      .then((data: GalleryImg[]) => {
-        if (Array.isArray(data) && data.length > 0) setImages(data);
+      .then(response => {
+        if (!response.ok) throw new Error('API error');
+        return response.json();
       })
-      .catch(() => {/* keep empty, marquee fallback text shows */});
+      .then((data: GalleryImg[]) => {
+        if (Array.isArray(data) && data.length) setImages(data);
+      })
+      .catch(() => setImages([]))
+      .finally(() => setLoading(false));
   }, []);
 
-  const topRow = images.filter((_, i) => i % 2 === 0);
-  const bottomRow = images.filter((_, i) => i % 2 !== 0);
+  useEffect(() => {
+    if (active === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActive(null);
+      if (e.key === 'ArrowRight') setActive(i => (i === null ? null : (i + 1) % images.length));
+      if (e.key === 'ArrowLeft') setActive(i => (i === null ? null : (i - 1 + images.length) % images.length));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active, images.length]);
 
   return (
-    <section id="gallery" className="section-padding relative overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <section id="gallery" className="section-block bg-canvas">
+      <div className="container-page">
+        <SectionHeading
+          variant="split"
+          eyebrow="04 / Gallery"
+          title={
+            <>
+              Receipts from the room<span className="text-brand-text">.</span>
+            </>
+          }
+          intro="The messy, loud, very real side of a tech club — captured between sessions, on campus and online."
+        />
 
-      <div className="section-container mb-12">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="inline-block px-3 py-1 rounded-full border border-white/10 bg-white/5 text-white/50 text-xs font-medium mb-4">
-            Gallery
-          </span>
-          <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-5">
-            Events in{' '}
-            <span className="gradient-text">motion</span>
-          </h2>
-          <p className="text-white/55 max-w-xl mx-auto text-base text-balance">
-            A visual journey through SDC's events, workshops, and community moments.
-          </p>
-        </motion.div>
-      </div>
-
-      {/* Marquee gallery */}
-      <div className="relative space-y-4">
-        {/* Left + right gradient fade */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-32 z-10 bg-gradient-to-r from-surface-0 to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-32 z-10 bg-gradient-to-l from-surface-0 to-transparent" />
-
-        {images.length > 0 ? (
-          <>
-            {/* Top row */}
-            <div className="flex gap-4 overflow-hidden">
-              <div className="flex gap-4 animate-marquee" style={{ willChange: 'transform' }}>
-                {[...topRow, ...topRow].map((img, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setLightbox(img.image)}
-                    className="relative flex-none w-64 h-40 rounded-xl overflow-hidden border border-white/10 hover:border-white/30 transition-all duration-300 hover:scale-105 group"
-                  >
-                    <img src={img.image} alt={img.title || 'Event'} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-300" />
-                  </button>
-                ))}
+        {loading ? (
+          <div className="mt-12 grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[190px] md:grid-cols-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className={spanClasses[i % spanClasses.length]}
+                style={{ gridColumn: 'span ' + (i === 0 ? 2 : i === 1 ? 2 : 1) }}
+              >
+                <div className="h-full w-full animate-pulse bg-surface-2" />
               </div>
-            </div>
-
-            {/* Bottom row (reverse) */}
-            <div className="flex gap-4 overflow-hidden">
-              <div className="flex gap-4 animate-marquee-reverse" style={{ willChange: 'transform' }}>
-                {[...bottomRow, ...bottomRow].map((img, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setLightbox(img.image)}
-                    className="relative flex-none w-64 h-40 rounded-xl overflow-hidden border border-white/10 hover:border-white/30 transition-all duration-300 hover:scale-105 group"
-                  >
-                    <img src={img.image} alt={img.title || 'Event'} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-300" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>
+            ))}
+          </div>
+        ) : images.length ? (
+          <div className="mt-12 grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[190px] md:grid-cols-4">
+            {images.slice(0, 6).map((img, i) => (
+              <button
+                key={i}
+                onClick={() => setActive(i)}
+                className={`image-hover group relative border border-line/15 ${spanClasses[i % spanClasses.length]}`}
+              >
+                <img
+                  src={img.image}
+                  alt={img.title || 'SDC event'}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 z-10 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-80" />
+                <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 p-4">
+                  <span className="text-left text-sm font-semibold text-white">
+                    {img.title || 'SDC event'}
+                  </span>
+                  <span className="font-mono text-[10px] text-white/70">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
         ) : (
-          /* Text fallback marquee when images haven't loaded */
-          <div className="py-8">
-            <InfiniteMarquee
-              items={galleryFallback}
-              className="text-white/20 text-sm font-medium"
-              itemClassName="text-white/20 font-medium tracking-wide"
-            />
+          <div className="card mt-12 flex flex-col items-start gap-3 p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="eyebrow">Gallery</p>
+              <p className="mt-2 text-sm text-muted">
+                Photos are being sorted out right now. Meanwhile, our Instagram has the good stuff.
+              </p>
+            </div>
+            <a
+              href="https://www.instagram.com/sdc_cit/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost !py-2 text-xs"
+            >
+              See Instagram
+            </a>
           </div>
         )}
       </div>
 
-      {/* Lightbox */}
-      {lightbox && (
+      {active !== null && images[active] && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
-          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/90 p-4 backdrop-blur-sm"
+          onClick={() => setActive(null)}
+          role="presentation"
         >
           <button
-            className="absolute top-4 right-4 w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all"
-            onClick={() => setLightbox(null)}
+            onClick={() => setActive(null)}
+            className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center border border-line/20 bg-surface text-ink"
+            aria-label="Close photo"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
+          {images.length > 1 && (
+            <>
+              <button
+                onClick={event => {
+                  event.stopPropagation();
+                  setActive(i => (i === null ? null : (i - 1 + images.length) % images.length));
+                }}
+                className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center border border-line/20 bg-surface text-ink sm:left-6"
+                aria-label="Previous photo"
+              >
+                <ArrowLeft size={17} />
+              </button>
+              <button
+                onClick={event => {
+                  event.stopPropagation();
+                  setActive(i => (i === null ? null : (i + 1) % images.length));
+                }}
+                className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center border border-line/20 bg-surface text-ink sm:right-6"
+                aria-label="Next photo"
+              >
+                <ArrowRight size={17} />
+              </button>
+            </>
+          )}
           <img
-            src={lightbox}
-            alt="Event"
-            className="max-w-full max-h-[90vh] rounded-2xl object-contain shadow-2xl"
-            onClick={e => e.stopPropagation()}
+            src={images[active].image}
+            alt={images[active].title || 'SDC event'}
+            className="max-h-[88vh] max-w-full object-contain"
+            onClick={event => event.stopPropagation()}
           />
         </div>
       )}

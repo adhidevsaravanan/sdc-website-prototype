@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X, Calendar, ExternalLink, Tag } from 'lucide-react';
+import { X, ArrowUpRight } from 'lucide-react';
 import type { Event } from '../../types';
 
 interface EventModalProps {
@@ -9,7 +9,9 @@ interface EventModalProps {
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'long', year: 'numeric',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
   });
 }
 
@@ -17,7 +19,9 @@ export function EventModal({ event, onClose }: EventModalProps) {
   useEffect(() => {
     if (!event) return;
     document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
@@ -27,69 +31,59 @@ export function EventModal({ event, onClose }: EventModalProps) {
 
   if (!event) return null;
 
+  const hasImage = Boolean(event.image) && !event.image?.includes('logo.png');
+
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={onClose} role="presentation">
+      <div className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
       <div
-        className="relative w-full max-w-lg glass rounded-2xl p-6 shadow-2xl shadow-black/50 animate-fade-up"
+        role="dialog"
+        aria-modal="true"
+        aria-label={event.title}
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto border border-line/15 bg-surface shadow-2xl shadow-ink/25"
         onClick={e => e.stopPropagation()}
       >
-        {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-all"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center border border-line/20 bg-surface text-ink transition-colors hover:border-brand-violet"
+          aria-label="Close event details"
         >
           <X size={16} />
         </button>
 
-        {/* Image */}
-        {event.image && event.image !== 'https://sdccit.vercel.app/assets/img/logo.png' && (
-          <div className="w-full h-40 rounded-xl overflow-hidden mb-5 bg-white/5">
-            <img src={event.image} alt={event.title} className="w-full h-full object-cover" />
+        {hasImage && (
+          <div className="image-hover relative aspect-[16/7]">
+            <img src={event.image} alt="" className="h-full w-full object-cover" />
           </div>
         )}
 
-        {/* Tags */}
-        {event.tags && event.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            {event.tags.map(tag => (
-              <span key={tag} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent-600/20 text-accent-300 text-xs font-medium">
-                <Tag size={10} />
-                {tag}
-              </span>
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2">
+            {event.tags?.map(tag => (
+              <span key={tag} className="chip">{tag}</span>
             ))}
           </div>
-        )}
+          <h2 className="display mt-4 text-3xl leading-tight sm:text-4xl">{event.title}</h2>
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-brand-text">
+            {formatDate(event.date)}
+          </p>
+          <p className="mt-5 text-sm leading-relaxed text-muted">{event.description}</p>
 
-        {/* Title */}
-        <h2 className="text-xl font-bold text-white mb-2">{event.title}</h2>
-
-        {/* Date */}
-        <div className="flex items-center gap-2 text-white/50 text-sm mb-4">
-          <Calendar size={14} />
-          <span>{formatDate(event.date)}</span>
+          {event.registerLink ? (
+            <a
+              href={event.registerLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary mt-7 w-full"
+            >
+              Register now <ArrowUpRight size={15} />
+            </a>
+          ) : (
+            <div className="mt-7 border-t border-line/15 pt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+              This one's in the archive
+            </div>
+          )}
         </div>
-
-        {/* Description */}
-        <p className="text-white/70 text-sm leading-relaxed mb-5">{event.description}</p>
-
-        {/* CTA */}
-        {event.registerLink ? (
-          <a
-            href={event.registerLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary w-full justify-center"
-          >
-            Register Now
-            <ExternalLink size={14} />
-          </a>
-        ) : (
-          <div className="text-center text-white/30 text-xs py-2">Registration closed</div>
-        )}
       </div>
     </div>
   );

@@ -1,21 +1,31 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { clsx } from 'clsx';
 import { useEvents } from '../../hooks/useEvents';
 import { EventModal } from '../modals/EventModal';
+import { SectionHeading } from '../layout/SectionHeading';
 import type { Event } from '../../types';
-import { clsx } from 'clsx';
 
 type Tab = 'all' | 'upcoming' | 'past';
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+const communityLink = 'https://chat.whatsapp.com/EKl8yJvsfxgG41yllfgRNH';
+
+function dateParts(dateStr: string) {
+  const date = new Date(dateStr);
+  return {
+    day: date.toLocaleDateString('en-IN', { day: '2-digit' }),
+    month: date.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase(),
+    year: date.getFullYear(),
+  };
 }
 
 function isPast(dateStr: string) {
   return new Date(dateStr) < new Date();
+}
+
+function hasUsableImage(event: Event) {
+  return Boolean(event.image) && !event.image?.includes('logo.png');
 }
 
 export function Events() {
@@ -23,117 +33,141 @@ export function Events() {
   const [tab, setTab] = useState<Tab>('all');
   const [selected, setSelected] = useState<Event | null>(null);
 
-  const displayed = tab === 'all' ? events : tab === 'upcoming' ? upcoming : past;
-
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: 'all', label: 'All', count: events.length },
-    { key: 'upcoming', label: 'Upcoming', count: upcoming.length },
-    { key: 'past', label: 'Past', count: past.length },
+    ...(upcoming.length ? [{ key: 'upcoming' as const, label: 'Upcoming', count: upcoming.length }] : []),
+    { key: 'past', label: 'Archive', count: past.length },
   ];
 
+  const displayed = tab === 'past' ? past : tab === 'upcoming' ? upcoming : events;
+
   return (
-    <section id="events" className="section-padding relative overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <section id="events" className="section-block border-y border-line/10 bg-surface">
+      <div className="container-page">
+        <SectionHeading
+          variant="split"
+          eyebrow="03 / Events"
+          title={
+            <>
+              Things we actually did<span className="text-brand-text">.</span>
+            </>
+          }
+          intro="Hackathons, contests, workshops and the occasional meme contest. Every one of them started with someone saying ‘let’s try this’."
+        />
 
-      <div className="section-container">
-        {/* Header */}
-        <motion.div
-          className="text-center mb-10"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="inline-block px-3 py-1 rounded-full border border-white/10 bg-white/5 text-white/50 text-xs font-medium mb-4">
-            Events
-          </span>
-          <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-5">
-            Events that{' '}
-            <span className="gradient-text">shape builders</span>
-          </h2>
-          <p className="text-white/55 max-w-xl mx-auto text-base text-balance">
-            Hackathons, coding battles, workshops, and more — every event is a step toward becoming a better engineer.
-          </p>
-        </motion.div>
-
-        {/* Tabs */}
-        <div className="flex justify-center mb-8">
-          <div className="flex items-center gap-1 p-1 rounded-xl border border-white/10 bg-white/[0.03]">
-            {tabs.map(t => (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
+        <div className="mt-10 flex flex-wrap items-center gap-6 border-b border-line/15">
+          {tabs.map(t => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              aria-current={tab === t.key ? 'true' : undefined}
+              className={clsx(
+                'relative flex items-baseline gap-2 pb-3 text-sm font-semibold transition-colors',
+                tab === t.key ? 'text-ink' : 'text-muted hover:text-ink',
+              )}
+            >
+              {t.label}
+              <span className="font-mono text-[10px] text-brand-text">{String(t.count).padStart(2, '0')}</span>
+              <span
                 className={clsx(
-                  'px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2',
-                  tab === t.key
-                    ? 'bg-accent-600 text-white shadow-lg shadow-accent-600/25'
-                    : 'text-white/50 hover:text-white',
+                  'absolute inset-x-0 -bottom-px h-[2px] origin-left bg-brand-violet transition-transform duration-300',
+                  tab === t.key ? 'scale-x-100' : 'scale-x-0',
                 )}
-              >
-                {t.label}
-                <span className={clsx(
-                  'text-xs px-1.5 py-0.5 rounded-full',
-                  tab === t.key ? 'bg-white/20' : 'bg-white/10',
-                )}>
-                  {t.count}
-                </span>
-              </button>
-            ))}
-          </div>
+              />
+            </button>
+          ))}
         </div>
 
-        {/* Events grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayed.map((event, i) => (
-            <motion.div
-              key={event._id || event.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05, duration: 0.4 }}
-            >
-              <button
-                onClick={() => setSelected(event)}
-                className="w-full text-left group relative p-5 rounded-2xl border border-white/[0.08] bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06] transition-all duration-300"
+        {tab !== 'past' && upcoming.length === 0 && (
+          <a
+            href={communityLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-6 flex flex-col gap-3 border border-brand-violet/30 bg-brand-violet/5 p-5 transition-colors hover:bg-brand-violet/10 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <p className="eyebrow !text-brand-text">Next up</p>
+              <p className="mt-1.5 text-sm font-medium text-ink">
+                Nothing on the calendar right now — announcements land in our WhatsApp group first.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-brand-text">
+              Get the heads up <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </a>
+        )}
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {displayed.map((event, i) => {
+            const { day, month, year } = dateParts(event.date);
+            const pastEvent = isPast(event.date);
+            return (
+              <motion.div
+                key={event._id || event.title}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(i * 0.04, 0.3), duration: 0.4 }}
               >
-                {/* Past/Upcoming badge */}
-                <div className="flex items-start justify-between mb-4">
-                  <span className={clsx(
-                    'px-2 py-0.5 rounded-full text-xs font-medium',
-                    isPast(event.date)
-                      ? 'bg-white/8 text-white/40'
-                      : 'bg-green-500/15 text-green-400',
-                  )}>
-                    {isPast(event.date) ? 'Past' : 'Upcoming'}
-                  </span>
-                  <ArrowRight size={14} className="text-white/20 group-hover:text-accent-400 group-hover:translate-x-0.5 transition-all duration-200" />
-                </div>
-
-                <h3 className="text-white font-semibold text-sm leading-snug mb-3 group-hover:text-accent-300 transition-colors duration-200">
-                  {event.title}
-                </h3>
-
-                <p className="text-white/45 text-xs leading-relaxed mb-4 line-clamp-2">
-                  {event.description}
-                </p>
-
-                <div className="flex items-center gap-1.5 text-white/35 text-xs">
-                  <Calendar size={11} />
-                  <span>{formatDate(event.date)}</span>
-                </div>
-
-                {/* Tags */}
-                {event.tags && event.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {event.tags.slice(0, 3).map(tag => (
-                      <span key={tag} className="px-2 py-0.5 rounded-full bg-accent-600/15 text-accent-400 text-xs">
-                        {tag}
+                <button
+                  onClick={() => setSelected(event)}
+                  className={clsx(
+                    'group flex h-full w-full flex-col border border-line/15 bg-canvas text-left transition-colors duration-300 hover:border-brand-violet/60',
+                    pastEvent && 'opacity-85 hover:opacity-100',
+                  )}
+                >
+                  {hasUsableImage(event) ? (
+                    <div className="image-hover relative aspect-[16/8]">
+                      <img
+                        src={event.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="halftone relative flex aspect-[16/8] items-end justify-between overflow-hidden bg-surface-2 px-5 pb-4">
+                      <span className="font-display text-5xl font-bold leading-none text-line/25">
+                        {event.title.slice(0, 1)}
                       </span>
-                    ))}
+                      <span className="chip">SDC / CIT</span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="mb-5 flex items-center justify-between gap-3">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-display text-3xl font-bold leading-none">{day}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                          {month} {year}
+                        </span>
+                      </div>
+                      <span className={clsx('chip', !pastEvent && '!border-brand-violet/40 !text-brand-text')}>
+                        {pastEvent ? 'Archive' : 'Upcoming'}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-lg font-bold leading-snug tracking-tight">
+                      {event.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+                      {event.description}
+                    </p>
+
+                    <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
+                      {event.tags?.slice(0, 3).map(tag => (
+                        <span key={tag} className="chip !px-2 !py-0.5">{tag}</span>
+                      ))}
+                      <ArrowUpRight
+                        size={15}
+                        className="ml-auto text-brand-text transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </div>
                   </div>
-                )}
-              </button>
-            </motion.div>
-          ))}
+                </button>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
 
