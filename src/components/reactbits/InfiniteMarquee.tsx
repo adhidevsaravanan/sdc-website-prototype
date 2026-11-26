@@ -1,31 +1,23 @@
 interface InfiniteMarqueeProps {
-  items: string[];
-  speed?: number;
+  items: readonly string[];
   reverse?: boolean;
   className?: string;
-  itemClassName?: string;
-  separator?: string;
 }
 
-export function InfiniteMarquee({
-  items,
-  reverse = false,
-  className = '',
-  itemClassName = '',
-  separator = '·',
-}: InfiniteMarqueeProps) {
+/** React Bits / Magic UI marquee reduced to a square, sans-serif ticker. */
+export function InfiniteMarquee({ items, reverse = false, className = '' }: InfiniteMarqueeProps) {
   const doubled = [...items, ...items];
 
   return (
-    <div className={`overflow-hidden relative ${className}`}>
+    <div className={`marquee-pause relative overflow-hidden ${className}`}>
       <div
-        className={`flex gap-8 w-max ${reverse ? 'animate-marquee-reverse' : 'animate-marquee'}`}
-        style={{ willChange: 'transform' }}
+        className="marquee-track flex w-max items-center"
+        style={{ animationDirection: reverse ? 'reverse' : 'normal', willChange: 'transform' }}
       >
         {doubled.map((item, i) => (
-          <span key={i} className={`flex items-center gap-8 whitespace-nowrap ${itemClassName}`}>
-            {item}
-            <span className="text-accent-500 opacity-60">{separator}</span>
+          <span key={`${item}-${i}`} className="flex items-center gap-6 whitespace-nowrap px-6">
+            <span className="font-sans text-[13px] font-semibold uppercase tracking-[0.2em] text-muted">{item}</span>
+            <span className="h-1.5 w-1.5 flex-none bg-accent/60" aria-hidden="true" />
           </span>
         ))}
       </div>

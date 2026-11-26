@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useEvents } from '../../hooks/useEvents';
@@ -42,14 +41,14 @@ export function Events() {
   const displayed = tab === 'past' ? past : tab === 'upcoming' ? upcoming : events;
 
   return (
-    <section id="events" className="section-block border-y border-line/10 bg-surface">
+    <section id="events" className="section-block border-y border-line/15 bg-surface">
       <div className="container-page">
         <SectionHeading
           variant="split"
           eyebrow="03 / Events"
           title={
             <>
-              Things we actually did<span className="text-brand-text">.</span>
+              Things we actually did<span className="text-accent">.</span>
             </>
           }
           intro="Hackathons, contests, workshops and the occasional meme contest. Every one of them started with someone saying ‘let’s try this’."
@@ -62,15 +61,15 @@ export function Events() {
               onClick={() => setTab(t.key)}
               aria-current={tab === t.key ? 'true' : undefined}
               className={clsx(
-                'relative flex items-baseline gap-2 pb-3 text-sm font-semibold transition-colors',
+                'relative flex items-baseline gap-2 pb-3 font-mono text-[13px] uppercase tracking-[0.14em] transition-colors',
                 tab === t.key ? 'text-ink' : 'text-muted hover:text-ink',
               )}
             >
               {t.label}
-              <span className="font-mono text-[10px] text-brand-text">{String(t.count).padStart(2, '0')}</span>
+              <span className="text-accent">{String(t.count).padStart(2, '0')}</span>
               <span
                 className={clsx(
-                  'absolute inset-x-0 -bottom-px h-[2px] origin-left bg-brand-violet transition-transform duration-300',
+                  'absolute inset-x-0 -bottom-px h-[2px] origin-left bg-accent transition-transform duration-300',
                   tab === t.key ? 'scale-x-100' : 'scale-x-0',
                 )}
               />
@@ -83,36 +82,32 @@ export function Events() {
             href={communityLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-6 flex flex-col gap-3 border border-brand-violet/30 bg-brand-violet/5 p-5 transition-colors hover:bg-brand-violet/10 sm:flex-row sm:items-center sm:justify-between"
+            className="group mt-6 flex flex-col gap-3 border border-accent/40 bg-accent/5 p-5 transition-colors hover:bg-accent/10 sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
-              <p className="eyebrow !text-brand-text">Next up</p>
-              <p className="mt-1.5 text-sm font-medium text-ink">
+              <p className="eyebrow !text-accent">Next up</p>
+              <p className="mt-1.5 text-sm text-ink">
                 Nothing on the calendar right now — announcements land in our WhatsApp group first.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-brand-text">
-              Get the heads up <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+            <span className="inline-flex items-center gap-1.5 font-mono text-[13px] uppercase tracking-[0.12em] text-accent">
+              Get the heads up{' '}
+              <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5" />
             </span>
           </a>
         )}
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {displayed.map((event, i) => {
+          {displayed.map(event => {
             const { day, month, year } = dateParts(event.date);
             const pastEvent = isPast(event.date);
             return (
-              <motion.div
-                key={event._id || event.title}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(i * 0.04, 0.3), duration: 0.4 }}
-              >
+              <div key={event._id || event.title}>
                 <button
                   onClick={() => setSelected(event)}
                   className={clsx(
-                    'group flex h-full w-full flex-col border border-line/15 bg-canvas text-left transition-colors duration-300 hover:border-brand-violet/60',
-                    pastEvent && 'opacity-85 hover:opacity-100',
+                    'group flex h-full w-full flex-col border border-line/15 bg-canvas text-left transition-colors duration-300 hover:border-accent/60',
+                    pastEvent && 'opacity-90 hover:opacity-100',
                   )}
                 >
                   {hasUsableImage(event) ? (
@@ -127,7 +122,7 @@ export function Events() {
                     </div>
                   ) : (
                     <div className="halftone relative flex aspect-[16/8] items-end justify-between overflow-hidden bg-surface-2 px-5 pb-4">
-                      <span className="font-display text-5xl font-bold leading-none text-line/25">
+                      <span className="display text-5xl leading-none text-line/25">
                         {event.title.slice(0, 1)}
                       </span>
                       <span className="chip">SDC / CIT</span>
@@ -137,35 +132,35 @@ export function Events() {
                   <div className="flex flex-1 flex-col p-5">
                     <div className="mb-5 flex items-center justify-between gap-3">
                       <div className="flex items-baseline gap-2">
-                        <span className="font-display text-3xl font-bold leading-none">{day}</span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                        <span className="display text-3xl leading-none">{day}</span>
+                        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">
                           {month} {year}
                         </span>
                       </div>
-                      <span className={clsx('chip', !pastEvent && '!border-brand-violet/40 !text-brand-text')}>
+                      <span className={clsx('chip', !pastEvent && '!border-accent/50 !text-accent')}>
                         {pastEvent ? 'Archive' : 'Upcoming'}
                       </span>
                     </div>
 
-                    <h3 className="font-display text-lg font-bold leading-snug tracking-tight">
-                      {event.title}
-                    </h3>
+                    <h3 className="display text-xl leading-snug">{event.title}</h3>
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
                       {event.description}
                     </p>
 
                     <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
                       {event.tags?.slice(0, 3).map(tag => (
-                        <span key={tag} className="chip !px-2 !py-0.5">{tag}</span>
+                        <span key={tag} className="chip !px-2 !py-0.5">
+                          {tag}
+                        </span>
                       ))}
                       <ArrowUpRight
                         size={15}
-                        className="ml-auto text-brand-text transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        className="ml-auto text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       />
                     </div>
                   </div>
                 </button>
-              </motion.div>
+              </div>
             );
           })}
         </div>

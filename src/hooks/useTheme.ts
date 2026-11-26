@@ -14,6 +14,7 @@ export function useTheme() {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.classList.add('theme-changing');
     if (theme === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
@@ -22,6 +23,8 @@ export function useTheme() {
       root.classList.remove('dark');
     }
     localStorage.setItem('sdc-theme', theme);
+    const timeout = window.setTimeout(() => root.classList.remove('theme-changing'), 50);
+    return () => window.clearTimeout(timeout);
   }, [theme]);
 
   const toggle = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));

@@ -7,21 +7,26 @@ import { Events } from './components/sections/Events';
 import { Gallery } from './components/sections/Gallery';
 import { Team } from './components/sections/Team';
 import { Contact } from './components/sections/Contact';
+import { ScrollProgress } from './components/ui/ScrollProgress';
 
 function App() {
   return (
-    <div className="min-h-screen bg-surface-0 dark:bg-surface-0">
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Tracks />
-        <Events />
-        <Gallery />
-        <Team />
-        <Contact />
-      </main>
-      <Footer />
+    <div className="relative min-h-screen bg-canvas">
+      <ScrollProgress />
+      <div className="paper-grain pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
+      <div className="relative z-10">
+        <Navbar />
+        <main>
+          <Hero />
+          <About />
+          <Tracks />
+          <Events />
+          <Gallery />
+          <Team />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

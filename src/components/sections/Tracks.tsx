@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import {
   Zap,
   Trophy,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { tracksData } from '../../data/tracksData';
 import { SectionHeading } from '../layout/SectionHeading';
+import { SpotlightCard } from '../reactbits/SpotlightCard';
 
 const icons: Record<string, LucideIcon> = {
   hackathons: Zap,
@@ -22,16 +22,6 @@ const icons: Record<string, LucideIcon> = {
   'interview-prep': BriefcaseBusiness,
   'career-guidance': Compass,
   'design-contests': Palette,
-};
-
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
 export function Tracks() {
@@ -45,37 +35,33 @@ export function Tracks() {
           eyebrow="02 / What we do"
           title={
             <>
-              Eight ways we show up<span className="text-brand-text">.</span>
+              Eight ways we show up<span className="text-accent">.</span>
             </>
           }
           intro="Not just events on a calendar — different ways to learn, build, meet people and figure out what comes next."
         />
 
-        <motion.div
-          className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-        >
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tracksData.slice(0, 4).map((track, i) => {
             const Icon = icons[track.id];
             return (
-              <motion.article key={track.id} variants={item}>
-                <div className="card group h-full p-6 transition-colors duration-300 hover:border-brand-violet/60">
+              <SpotlightCard key={track.id} className="h-full p-6">
+                <div className="relative z-10">
                   <div className="mb-8 flex items-start justify-between">
-                    <span className="font-mono text-[11px] text-brand-text">0{i + 1}</span>
-                    <span className="flex h-10 w-10 items-center justify-center border border-line/15 text-brand-text">
-                      <Icon size={18} strokeWidth={1.7} />
+                    <span className="font-mono text-[13px] text-accent">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="flex h-10 w-10 items-center justify-center border border-line/20 text-accent">
+                      <Icon size={18} strokeWidth={1.5} />
                     </span>
                   </div>
-                  <h3 className="font-display text-xl font-bold tracking-tight">{track.title}</h3>
+                  <h3 className="display text-2xl leading-tight">{track.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{track.description}</p>
                 </div>
-              </motion.article>
+              </SpotlightCard>
             );
           })}
-        </motion.div>
+        </div>
 
         <div className="mt-12 grid gap-x-12 md:grid-cols-2">
           {rest.map((track, i) => {
@@ -83,12 +69,14 @@ export function Tracks() {
             return (
               <article
                 key={track.id}
-                className="flex gap-4 border-t border-line/15 py-5 transition-colors"
+                className="flex gap-4 border-t border-line/15 py-5 transition-colors hover:border-accent/50"
               >
-                <span className="mt-0.5 font-mono text-[11px] text-brand-text">0{i + 5}</span>
-                <Icon size={17} strokeWidth={1.7} className="mt-0.5 flex-none text-muted" />
+                <span className="mt-0.5 font-mono text-[13px] text-accent">
+                  {String(i + 5).padStart(2, '0')}
+                </span>
+                <Icon size={17} strokeWidth={1.5} className="mt-1 flex-none text-muted" />
                 <div>
-                  <h3 className="font-display text-base font-bold">{track.title}</h3>
+                  <h3 className="display text-xl leading-tight">{track.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted">{track.description}</p>
                 </div>
               </article>

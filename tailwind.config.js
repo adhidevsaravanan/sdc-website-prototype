@@ -5,9 +5,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Fraunces', 'Georgia', 'serif'],
-        sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+        display: ['Newsreader', 'Georgia', 'serif'],
+        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+        mono: ['DM Sans', 'system-ui', 'sans-serif'],
       },
       colors: {
         canvas: 'rgb(var(--canvas) / <alpha-value>)',
@@ -21,23 +21,20 @@ export default {
         'accent-soft': 'rgb(var(--accent-soft) / <alpha-value>)',
         brand: {
           text: 'rgb(var(--brand-text) / <alpha-value>)',
-          violet: '#6C26BF',
-          electric: '#7E14FF',
-          blue: '#5B5DE3',
-          magenta: '#B51ABE',
-          sky: '#6CB0E9',
         },
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-      },
       animation: {
-        marquee: 'marquee 45s linear infinite',
+        marquee: 'marquee 38s linear infinite',
+        sheen: 'sheen 4.5s ease-in-out infinite',
       },
       keyframes: {
         marquee: {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(-50%)' },
+        },
+        sheen: {
+          '0%, 100%': { backgroundPosition: '180% 0' },
+          '50%': { backgroundPosition: '-80% 0' },
         },
       },
     },

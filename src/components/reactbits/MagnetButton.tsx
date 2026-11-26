@@ -1,63 +1,60 @@
-import type React from 'react';
-import { useRef, type ReactNode, type MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 interface MagnetButtonProps {
   children: ReactNode;
   className?: string;
   strength?: number;
   onClick?: () => void;
-  as?: 'button' | 'a';
   href?: string;
   target?: string;
   rel?: string;
   type?: 'button' | 'submit';
+  ariaLabel?: string;
 }
 
+/** React Bits magnet interaction, applied to square buttons and links. */
 export function MagnetButton({
   children,
   className = '',
-  strength = 0.4,
+  strength = 0.22,
   onClick,
-  as: Tag = 'button',
   href,
   target,
   rel,
   type = 'button',
+  ariaLabel,
 }: MagnetButtonProps) {
-  const ref = useRef<HTMLButtonElement & HTMLAnchorElement>(null);
+  const reducedMotion = useReducedMotion();
 
-  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    ref.current.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
+  const handleMove = (event: MouseEvent<HTMLElement>) => {
+    if (reducedMotion) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left - rect.width / 2;
+    const y = event.clientY - rect.top - rect.height / 2;
+    event.currentTarget.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
   };
 
-  const handleMouseLeave = () => {
-    if (ref.current) {
-      ref.current.style.transform = 'translate(0px, 0px)';
-    }
+  const handleLeave = (event: MouseEvent<HTMLElement>) => {
+    event.currentTarget.style.transform = 'translate(0px, 0px)';
   };
 
-  const sharedProps = {
-    ref,
-    onMouseMove: handleMouseMove as React.MouseEventHandler,
-    onMouseLeave: handleMouseLeave,
-    onClick,
+  const shared = {
+    onMouseMove: handleMove,
+    onMouseLeave: handleLeave,
     className: `transition-transform duration-300 ease-out ${className}`,
   };
 
-  if (Tag === 'a') {
+  if (href) {
     return (
-      <a {...sharedProps} href={href} target={target} rel={rel}>
+      <a {...shared} href={href} target={target} rel={rel} aria-label={ariaLabel}>
         {children}
       </a>
     );
   }
 
   return (
-    <button {...sharedProps} type={type}>
+    <button {...shared} type={type} onClick={onClick} aria-label={ariaLabel}>
       {children}
     </button>
   );

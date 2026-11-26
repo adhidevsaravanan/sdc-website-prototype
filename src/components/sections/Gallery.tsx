@@ -55,7 +55,7 @@ export function Gallery() {
           eyebrow="04 / Gallery"
           title={
             <>
-              Receipts from the room<span className="text-brand-text">.</span>
+              Receipts from the room<span className="text-accent">.</span>
             </>
           }
           intro="The messy, loud, very real side of a tech club — captured between sessions, on campus and online."
@@ -64,11 +64,7 @@ export function Gallery() {
         {loading ? (
           <div className="mt-12 grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[190px] md:grid-cols-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className={spanClasses[i % spanClasses.length]}
-                style={{ gridColumn: 'span ' + (i === 0 ? 2 : i === 1 ? 2 : 1) }}
-              >
+              <div key={i} className={spanClasses[i % spanClasses.length]}>
                 <div className="h-full w-full animate-pulse bg-surface-2" />
               </div>
             ))}
@@ -77,26 +73,23 @@ export function Gallery() {
           <div className="mt-12 grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[190px] md:grid-cols-4">
             {images.slice(0, 6).map((img, i) => (
               <button
-                key={i}
+                key={`${img.image}-${i}`}
                 onClick={() => setActive(i)}
-                className={`image-hover group relative border border-line/15 ${spanClasses[i % spanClasses.length]}`}
+                className={`image-hover group relative flex flex-col border border-line/15 bg-surface text-left ${spanClasses[i % spanClasses.length]}`}
               >
                 <img
                   src={img.image}
                   alt={img.title || 'SDC event'}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover"
+                  className="min-h-0 flex-1 w-full object-cover"
                 />
-                <div className="absolute inset-0 z-10 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-80" />
-                <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 p-4">
-                  <span className="text-left text-sm font-semibold text-white">
-                    {img.title || 'SDC event'}
-                  </span>
-                  <span className="font-mono text-[10px] text-white/70">
+                <span className="flex flex-none items-center justify-between gap-2 border-t border-line/15 px-3 py-2">
+                  <span className="truncate text-xs text-ink">{img.title || 'SDC event'}</span>
+                  <span className="font-mono text-[12px] text-accent">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                </div>
+                </span>
               </button>
             ))}
           </div>
@@ -122,13 +115,13 @@ export function Gallery() {
 
       {active !== null && images[active] && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/90 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink p-4 sm:p-10"
           onClick={() => setActive(null)}
           role="presentation"
         >
           <button
             onClick={() => setActive(null)}
-            className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center border border-line/20 bg-surface text-ink"
+            className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center border border-canvas/30 bg-canvas/10 text-canvas"
             aria-label="Close photo"
           >
             <X size={17} />
@@ -140,7 +133,7 @@ export function Gallery() {
                   event.stopPropagation();
                   setActive(i => (i === null ? null : (i - 1 + images.length) % images.length));
                 }}
-                className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center border border-line/20 bg-surface text-ink sm:left-6"
+                className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center border border-canvas/30 bg-canvas/10 text-canvas sm:left-6"
                 aria-label="Previous photo"
               >
                 <ArrowLeft size={17} />
@@ -150,19 +143,25 @@ export function Gallery() {
                   event.stopPropagation();
                   setActive(i => (i === null ? null : (i + 1) % images.length));
                 }}
-                className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center border border-line/20 bg-surface text-ink sm:right-6"
+                className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center border border-canvas/30 bg-canvas/10 text-canvas sm:right-6"
                 aria-label="Next photo"
               >
                 <ArrowRight size={17} />
               </button>
             </>
           )}
-          <img
-            src={images[active].image}
-            alt={images[active].title || 'SDC event'}
-            className="max-h-[88vh] max-w-full object-contain"
-            onClick={event => event.stopPropagation()}
-          />
+          <figure className="flex max-h-full flex-col items-center gap-3">
+            <img
+              src={images[active].image}
+              alt={images[active].title || 'SDC event'}
+              className="max-h-[80vh] max-w-full object-contain"
+              onClick={event => event.stopPropagation()}
+            />
+            <figcaption className="font-mono text-[12px] uppercase tracking-[0.16em] text-canvas/70">
+              {images[active].title || 'SDC event'} · {String(active + 1).padStart(2, '0')} /{' '}
+              {String(images.length).padStart(2, '0')}
+            </figcaption>
+          </figure>
         </div>
       )}
     </section>

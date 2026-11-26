@@ -1,39 +1,33 @@
-import { useRef, type ReactNode, type MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 interface TiltedCardProps {
   children: ReactNode;
   className?: string;
-  maxTilt?: number;
+  strength?: number;
 }
 
-export function TiltedCard({ children, className = '', maxTilt = 8 }: TiltedCardProps) {
-  const ref = useRef<HTMLDivElement>(null);
+/** React Bits tilt reduced to a small, square-safe parallax shift. */
+export function TiltedCard({ children, className = '', strength = 0.025 }: TiltedCardProps) {
+  const reducedMotion = useReducedMotion();
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rotateX = ((y - centerY) / centerY) * -maxTilt;
-    const rotateY = ((x - centerX) / centerX) * maxTilt;
-    ref.current.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+  const handleMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (reducedMotion) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left - rect.width / 2) * strength;
+    const y = (event.clientY - rect.top - rect.height / 2) * strength;
+    event.currentTarget.style.transform = `translate(${x}px, ${y}px)`;
   };
 
-  const handleMouseLeave = () => {
-    if (ref.current) {
-      ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1,1,1)';
-    }
+  const handleLeave = (event: MouseEvent<HTMLDivElement>) => {
+    event.currentTarget.style.transform = 'translate(0px, 0px)';
   };
 
   return (
     <div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={`transition-transform duration-200 ease-out will-change-transform ${className}`}
-      style={{ transformStyle: 'preserve-3d' }}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      className={`transition-transform duration-300 ease-out will-change-transform border border-line/15 bg-surface ${className}`}
     >
       {children}
     </div>

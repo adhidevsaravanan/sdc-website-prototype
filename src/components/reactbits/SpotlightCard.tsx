@@ -1,45 +1,44 @@
-import { useRef, useState, type ReactNode, type MouseEvent } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 
 interface SpotlightCardProps {
   children: ReactNode;
   className?: string;
-  spotlightColor?: string;
 }
 
-export function SpotlightCard({ children, className = '', spotlightColor = 'rgba(99,102,241,0.15)' }: SpotlightCardProps) {
-  const divRef = useRef<HTMLDivElement>(null);
-  const [isFocused, setIsFocused] = useState(false);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState(0);
+/**
+ * Aceternity spotlight idea rebuilt as a square crosshair: two hairlines
+ * follow the pointer and stop at the cursor. No blur, no radial glow.
+ */
+export function SpotlightCard({ children, className = '' }: SpotlightCardProps) {
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!divRef.current || isFocused) return;
-    const rect = divRef.current.getBoundingClientRect();
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  const handleMove = (event: MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setPosition({ x: event.clientX - rect.left, y: event.clientY - rect.top });
   };
-
-  const handleFocus = () => { setIsFocused(true); setOpacity(1); };
-  const handleBlur = () => { setIsFocused(false); setOpacity(0); };
-  const handleMouseEnter = () => setOpacity(1);
-  const handleMouseLeave = () => { setOpacity(0); setIsFocused(false); };
 
   return (
     <div
-      ref={divRef}
-      onMouseMove={handleMouseMove}
-      onFocus={handleFocus}
-      onBlur={handleBlur}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-all duration-300 hover:border-white/20 ${className}`}
+      onMouseMove={handleMove}
+      onMouseLeave={() => setPosition(null)}
+      className={`spotlight-card ${className}`}
     >
-      <div
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500"
-        style={{
-          opacity,
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 40%)`,
-        }}
-      />
+      {position && (
+        <span aria-hidden="true">
+          <span
+            className="pointer-events-none absolute left-0 top-0 h-px bg-accent/60"
+            style={{ width: `${position.x}px` }}
+          />
+          <span
+            className="pointer-events-none absolute left-0 top-0 w-px bg-accent/60"
+            style={{ height: `${position.y}px` }}
+          />
+          <span
+            className="pointer-events-none absolute h-2.5 w-2.5 border border-accent"
+            style={{ left: `${position.x - 5}px`, top: `${position.y - 5}px` }}
+          />
+        </span>
+      )}
       {children}
     </div>
   );

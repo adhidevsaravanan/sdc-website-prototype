@@ -4,40 +4,49 @@
 
 @layer base {
   :root {
-    --canvas: 245 242 234;
-    --surface: 251 249 244;
-    --surface-2: 239 234 224;
-    --ink: 18 18 26;
-    --ink-muted: 82 78 92;
-    --line: 18 18 26;
-    --btn-bg: 108 38 191;
+    color-scheme: light;
+    --canvas: 238 241 244;
+    --surface: 255 255 255;
+    --surface-2: 219 225 231;
+    --ink: 24 32 43;
+    --ink-muted: 83 95 110;
+    --line: 24 32 43;
+    --btn-bg: 178 60 0;
     --btn-ink: 255 255 255;
-    --marker: 181 26 190;
-    --brand-text: 108 38 191;
-    --accent: 29 78 216;
+    --marker: 178 60 0;
+    --brand-text: 178 60 0;
+    --accent: 178 60 0;
     --accent-ink: 255 255 255;
-    --accent-soft: 219 234 254;
+    --accent-soft: 255 232 219;
   }
 
   html.dark {
-    --canvas: 11 11 17;
-    --surface: 18 18 26;
-    --surface-2: 27 27 39;
-    --ink: 245 242 234;
-    --ink-muted: 176 170 190;
-    --line: 245 242 234;
-    --btn-bg: 147 197 253;
-    --btn-ink: 11 11 17;
-    --marker: 147 197 253;
-    --brand-text: 183 155 255;
-    --accent: 147 197 253;
-    --accent-ink: 11 11 17;
-    --accent-soft: 30 58 95;
+    color-scheme: dark;
+    --canvas: 8 11 18;
+    --surface: 20 26 35;
+    --surface-2: 30 38 49;
+    --ink: 238 241 244;
+    --ink-muted: 176 187 200;
+    --line: 238 241 244;
+    --btn-bg: 255 138 61;
+    --btn-ink: 22 28 37;
+    --marker: 255 138 61;
+    --brand-text: 255 138 61;
+    --accent: 255 138 61;
+    --accent-ink: 22 28 37;
+    --accent-soft: 74 45 26;
   }
 
   html {
+    font-size: 17px;
     scroll-behavior: smooth;
     scroll-padding-top: 88px;
+  }
+
+  html.theme-changing *,
+  html.theme-changing *::before,
+  html.theme-changing *::after {
+    transition: none !important;
   }
 
   * {
@@ -48,6 +57,13 @@
     @apply bg-canvas text-ink font-sans antialiased;
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-normal;
   }
 
   ::selection {
@@ -69,7 +85,6 @@
   ::-webkit-scrollbar-thumb {
     background: rgb(var(--line) / 0.25);
     border: 3px solid rgb(var(--canvas));
-    border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: rgb(var(--line) / 0.45);
@@ -78,28 +93,32 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12;
   }
 
   .section-block {
-    @apply relative py-20 sm:py-24 lg:py-28;
+    @apply relative py-20 sm:py-24 lg:py-32;
   }
 
   .eyebrow {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted;
+    @apply font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-muted;
   }
 
   .display {
-    @apply font-display font-bold leading-[1.04] tracking-[-0.025em];
+    @apply font-display font-normal leading-[0.95] tracking-[-0.035em];
+  }
+
+  .display em {
+    @apply italic text-brand-text;
   }
 
   .marker {
     background-image: linear-gradient(
       to bottom,
-      transparent 62%,
-      rgb(var(--marker) / 0.42) 62%,
-      rgb(var(--marker) / 0.42) 91%,
-      transparent 91%
+      transparent 68%,
+      rgb(var(--marker) / 0.4) 68%,
+      rgb(var(--marker) / 0.4) 94%,
+      transparent 94%
     );
   }
 
@@ -112,25 +131,90 @@
   }
 
   .chip {
-    @apply inline-flex items-center border border-line/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted;
+    @apply inline-flex items-center border border-line/15 px-2.5 py-1 font-sans text-[13px] font-semibold uppercase tracking-[0.12em] text-muted;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold transition-[filter,background-color] duration-200 hover:brightness-110 active:brightness-95;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold transition-[filter,background-color] duration-200 hover:brightness-110 active:brightness-95;
     background-color: rgb(var(--btn-bg));
     color: rgb(var(--btn-ink));
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 border border-line/25 px-6 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-brand-violet hover:bg-surface-2 hover:text-brand-text;
+    @apply inline-flex items-center justify-center gap-2 border border-line/25 px-6 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-accent hover:bg-surface-2 hover:text-brand-text;
   }
 
+  /* Magic UI / React Bits inspired square grid pattern, without glow or blur. */
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgb(var(--line) / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--line) / 0.08) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: linear-gradient(to bottom, black, transparent 88%);
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+  }
+
+  /* Print-style halftone used behind number plates and empty image slots. */
   .halftone {
-    background-image: radial-gradient(rgb(var(--ink) / 0.16) 1px, transparent 1px);
-    background-size: 12px 12px;
+    background-image: radial-gradient(rgb(var(--line) / 0.16) 1px, transparent 1px);
+    background-size: 7px 7px;
   }
 
-  /* Deliberate, editorial image hover: no zoom, just a lift and an accent rule. */
+  /* React Bits Noise pattern adapted as a subtle paper grain. */
+  .paper-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    opacity: 0.06;
+    mix-blend-mode: multiply;
+  }
+
+  html.dark .paper-grain {
+    mix-blend-mode: screen;
+    opacity: 0.05;
+  }
+
+  /* React Bits / Magic UI marquee, squared off and theme-aware. */
+  .marquee-track {
+    animation: marquee 38s linear infinite;
+  }
+
+  .marquee-pause:hover .marquee-track,
+  .marquee-pause:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .shiny-text {
+    background-image: linear-gradient(
+      100deg,
+      currentColor 30%,
+      rgb(var(--accent)) 48%,
+      currentColor 66%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 5s ease-in-out infinite;
+  }
+
+  .number-ticker {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Aceternity / Magic UI spotlight reduced to a square border cursor. */
+  .spotlight-card {
+    @apply relative border border-line/15 bg-surface transition-colors duration-300 hover:border-accent/60;
+  }
+
+  .spotlight-marker {
+    @apply pointer-events-none absolute left-0 top-0 h-3 w-3 border border-accent opacity-0 transition-opacity duration-200;
+  }
+
+  .spotlight-card:hover .spotlight-marker {
+    @apply opacity-100;
+  }
+
+  /* Editorial image hover: photos stay in full colour at all times. */
   .image-hover {
     @apply relative overflow-hidden bg-surface-2;
   }
@@ -174,6 +258,25 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes sheen {
+  0%,
+  100% {
+    background-position: 180% 0;
+  }
+  50% {
+    background-position: -80% 0;
   }
 }
 
