@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { LinkedinIcon, InstagramIcon, GithubIcon } from '../icons/SocialIcons';
+import { useDialog } from '../../hooks/useDialog';
 import type { Member } from '../../types';
 
 interface MemberModalProps {
@@ -19,18 +19,7 @@ function initials(name: string) {
 }
 
 export function MemberModal({ member, onClose }: MemberModalProps) {
-  useEffect(() => {
-    if (!member) return;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [member, onClose]);
+  const dialogRef = useDialog<HTMLDivElement>(Boolean(member), onClose);
 
   if (!member) return null;
 
@@ -42,17 +31,19 @@ export function MemberModal({ member, onClose }: MemberModalProps) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={onClose} role="presentation">
-      <div className="absolute inset-0 bg-ink/80" />
+      <div className="absolute inset-0 bg-black/80" />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={member.name}
-        className="relative w-full max-w-sm overflow-hidden border border-line/20 bg-surface"
+        tabIndex={-1}
+        className="th-card th-paper relative w-full max-w-sm overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center border border-line/20 bg-surface text-ink transition-colors hover:border-accent hover:text-accent"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center border-2 border-line bg-canvas text-ink transition-colors hover:bg-accent hover:text-black"
           aria-label="Close member details"
         >
           <X size={16} />
@@ -62,15 +53,15 @@ export function MemberModal({ member, onClose }: MemberModalProps) {
           {member.photo ? (
             <img src={member.photo} alt={member.name} className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-accent/15 font-display text-5xl text-accent">
+            <div className="flex h-full w-full items-center justify-center bg-black font-display text-5xl text-accent">
               {initials(member.name)}
             </div>
           )}
         </div>
 
         <div className="p-6 text-center">
-          <h3 className="display text-2xl">{member.name}</h3>
-          <span className="chip mt-3 !border-accent/50 !text-accent">{member.role}</span>
+          <h3 className="font-display text-3xl uppercase leading-none">{member.name}</h3>
+          <span className="th-sticker th-sticker-pink mt-3">{member.role}</span>
           {member.department && (
             <p className="mt-3 font-mono text-[13px] uppercase tracking-[0.12em] text-muted">
               {member.department}

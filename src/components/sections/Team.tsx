@@ -17,6 +17,8 @@ const roleOrder = [
   'Community Lead',
 ];
 
+const tones = ['', 'th-sticker-pink', 'th-sticker-lime', 'th-sticker-purple'];
+
 function normalizeRole(role: string) {
   const found = roleOrder.find(lead => role.toLowerCase().includes(lead.toLowerCase()));
   if (found) return found;
@@ -34,7 +36,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function Avatar({ member, className = '' }: { member: Member; className?: string }) {
+function Avatar({ member }: { member: Member }) {
   if (member.photo) {
     return (
       <img
@@ -42,12 +44,12 @@ function Avatar({ member, className = '' }: { member: Member; className?: string
         alt={member.name}
         loading="lazy"
         decoding="async"
-        className={clsx('h-full w-full object-cover', className)}
+        className="h-full w-full object-cover"
       />
     );
   }
   return (
-    <div className="flex h-full w-full items-center justify-center bg-accent/15 font-display text-xl text-accent">
+    <div className="halftone flex h-full w-full items-center justify-center bg-accent font-display text-4xl text-black">
       {initials(member.name)}
     </div>
   );
@@ -55,52 +57,58 @@ function Avatar({ member, className = '' }: { member: Member; className?: string
 
 export function Team() {
   const [year, setYear] = useState<(typeof years)[number]>('2025-2026');
-  const { members, loading } = useMembers(year);
+  const { members, loading, error, retry } = useMembers(year);
   const [selected, setSelected] = useState<Member | null>(null);
 
   const leads = members.filter(member => roleOrder.includes(normalizeRole(member.role)));
   const rest = members.filter(member => !roleOrder.includes(normalizeRole(member.role)));
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const directory = Array.from(new Set(members.map(member => normalizeRole(member.role))))
+    .map(role => ({
+      role,
+      people: members.filter(member => normalizeRole(member.role) === role),
+    }))
+    .filter(group => group.people.length > 0);
 
   return (
-    <section id="team" className="section-block border-y border-line/15 bg-surface">
+    <section id="team" className="section-block border-y-2 border-line bg-surface/40">
       <div className="container-page">
         <SectionHeading
           variant="split"
-          eyebrow="05 / Team"
-          title={
-            <>
-              The people doing the work<span className="text-accent">.</span>
-            </>
-          }
+          eyebrow="07 / Team"
+          title={<>The people doing the work<span className="text-accent">.</span></>}
           intro="A rotating crew of students who plan, build, design, photograph, recruit and occasionally sleep."
         />
 
-        <div className="mt-9 flex flex-wrap gap-6 border-b border-line/15">
+        <div className="mt-10 flex flex-wrap gap-3 border-b-2 border-line pb-4">
           {years.map(y => (
             <button
               key={y}
               onClick={() => setYear(y)}
               aria-current={year === y ? 'true' : undefined}
               className={clsx(
-                'relative pb-3 font-mono text-xs uppercase tracking-[0.14em] transition-colors',
-                year === y ? 'text-ink' : 'text-muted hover:text-ink',
+                'th-sticker',
+                year !== y && 'bg-transparent text-ink shadow-none opacity-60',
               )}
             >
               {y}
-              <span
-                className={clsx(
-                  'absolute inset-x-0 -bottom-px h-[2px] origin-left bg-accent transition-transform duration-300',
-                  year === y ? 'scale-x-100' : 'scale-x-0',
-                )}
-              />
             </button>
           ))}
         </div>
 
+        {error && (
+          <div role="status" className="th-note mt-8 text-sm text-muted">
+            Couldn&apos;t load live records for {year} — showing the latest team list we have.{' '}
+            <button type="button" onClick={retry} className="underline underline-offset-4">
+              Try again
+            </button>
+          </div>
+        )}
+
         {loading && (
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="card h-40 animate-pulse p-3">
+              <div key={i} className="th-card h-40 animate-pulse p-3">
                 <div className="h-full w-full bg-surface-2" />
               </div>
             ))}
@@ -110,64 +118,125 @@ export function Team() {
         {!loading && (
           <>
             {leads.length > 0 && (
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {leads.map((member, i) => (
-                  <div key={member._id || member.name}>
-                    <button
-                      onClick={() => setSelected(member)}
-                      className="group block w-full border border-line/15 bg-canvas text-left transition-colors hover:border-accent/60"
-                    >
-                      <div className="image-hover relative aspect-[4/5]">
-                        <Avatar member={member} />
-                        <span className="absolute right-3 top-3 border border-line/20 bg-surface px-2 py-1 font-mono text-[12px] text-ink">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
+                  <button
+                    key={member._id || member.name}
+                    onClick={() => setSelected(member)}
+                    className={clsx(
+                      'th-card th-paper group block w-full text-left transition-transform duration-200 hover:translate-y-[-4px]',
+                      i % 2 === 0 ? 'th-tilt-left' : 'th-tilt-right',
+                    )}
+                  >
+                    <div className="image-hover relative aspect-[4/5] border-b-2 border-line">
+                      <Avatar member={member} />
+                      <span className={clsx('th-sticker absolute right-3 top-3', tones[i % tones.length])}>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <div className="flex items-start justify-between gap-3 px-4 py-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-2xl uppercase leading-none">{member.name}</p>
+                        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                          {normalizeRole(member.role)}
+                        </p>
                       </div>
-                      <div className="flex items-start justify-between gap-3 border-t border-line/15 px-4 py-3">
-                        <div className="min-w-0">
-                          <p className="display truncate text-xl leading-tight">{member.name}</p>
-                          <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">
-                            {normalizeRole(member.role)}
-                          </p>
-                        </div>
-                        <ArrowUpRight
-                          size={15}
-                          className="mt-1 flex-none text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </div>
-                    </button>
-                  </div>
+                      <ArrowUpRight size={18} className="th-arrow mt-1 flex-none text-accent" />
+                    </div>
+                  </button>
                 ))}
               </div>
             )}
 
             {rest.length > 0 && (
-              <div className="mt-10">
-                <p className="eyebrow mb-4">And the rest of the crew</p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="mt-12">
+                <p className="th-note mb-5 rotate-[-2deg]">and the rest of the crew</p>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
                   {rest.map(member => (
                     <button
                       key={member._id || member.name}
                       onClick={() => setSelected(member)}
-                      className="card group flex items-center gap-3 p-3 text-left transition-colors hover:border-accent/60"
+                      className="th-card th-paper group flex items-center gap-3 p-3 text-left"
                     >
-                      <div className="image-hover h-12 w-12 flex-none">
+                      <div className="image-hover h-14 w-14 flex-none border-2 border-line">
                         <Avatar member={member} />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{member.name}</p>
-                        <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                        <p className="truncate text-sm font-semibold">{member.name}</p>
+                        <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
                           {normalizeRole(member.role)}
                         </p>
                       </div>
+                      <ArrowUpRight size={14} className="th-arrow ml-auto hidden flex-none text-accent sm:block" />
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {members.length === 0 && (
-              <div className="card mt-10 p-10 text-center text-sm text-muted">
+            {directory.length > 0 && (
+              <div className="mt-16 border-t-2 border-line pt-10">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="th-pixel text-xs text-muted">07 / Roll call</p>
+                    <p className="mt-3 font-serif text-4xl italic leading-none sm:text-5xl">
+                      the directory<span className="text-accent">.</span>
+                    </p>
+                  </div>
+                  <span className="th-sticker th-sticker-lime">Hover to reveal</span>
+                </div>
+
+                <div className="mt-8">
+                  {directory.map(group => {
+                    const slug = group.role.toLowerCase().replace(/\s+/g, '-');
+                    const open = openGroup === group.role;
+                    return (
+                      <div key={group.role} className="th-directory-row">
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          aria-controls={`directory-${slug}`}
+                          onClick={() => setOpenGroup(open ? null : group.role)}
+                          className="flex w-full items-baseline justify-between gap-4 py-4 text-left"
+                        >
+                          <span className="font-serif text-3xl italic lowercase leading-none sm:text-4xl">
+                            {group.role}
+                          </span>
+                          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                            {String(group.people.length).padStart(2, '0')}
+                          </span>
+                        </button>
+                        <div
+                          id={`directory-${slug}`}
+                          className={clsx(
+                            'grid transition-[grid-template-rows] duration-300 ease-out',
+                            open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+                          )}
+                        >
+                          <div className="overflow-hidden">
+                            <div className="flex flex-wrap gap-2 pb-5">
+                              {group.people.map(member => (
+                                <button
+                                  key={member._id || member.name}
+                                  type="button"
+                                  onClick={() => setSelected(member)}
+                                  className="border-2 border-line/20 bg-surface px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-line hover:bg-accent hover:text-black"
+                                >
+                                  {member.name}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {members.length === 0 && !error && (
+              <div className="th-card th-paper mt-12 p-10 text-center text-sm text-muted">
                 No team records yet for {year}.
               </div>
             )}

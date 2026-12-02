@@ -5,42 +5,54 @@
 @layer base {
   :root {
     color-scheme: light;
-    --canvas: 238 241 244;
-    --surface: 255 255 255;
-    --surface-2: 219 225 231;
-    --ink: 24 32 43;
-    --ink-muted: 83 95 110;
-    --line: 24 32 43;
-    --btn-bg: 178 60 0;
+    --canvas: 255 255 255;
+    --surface: 245 245 245;
+    --surface-2: 211 211 211;
+    --paper: 246 246 238;
+    --ink: 0 0 0;
+    --ink-muted: 87 87 87;
+    --line: 0 0 0;
+    --grid-line: 0 0 0;
+    --shadow-color: 0 0 0;
+    --accent: 255 232 22;
+    --accent-ink: 0 0 0;
+    --pink: 247 156 255;
+    --lime: 195 255 22;
+    --purple: 95 92 229;
+    --purple-sticker: 59 55 168;
+    --orange: 254 189 43;
+    --btn-bg: 0 0 0;
     --btn-ink: 255 255 255;
-    --marker: 178 60 0;
-    --brand-text: 178 60 0;
-    --accent: 178 60 0;
-    --accent-ink: 255 255 255;
-    --accent-soft: 255 232 219;
+    --brand-text: 254 189 43;
   }
 
   html.dark {
     color-scheme: dark;
-    --canvas: 8 11 18;
-    --surface: 20 26 35;
-    --surface-2: 30 38 49;
-    --ink: 238 241 244;
-    --ink-muted: 176 187 200;
-    --line: 238 241 244;
-    --btn-bg: 255 138 61;
-    --btn-ink: 22 28 37;
-    --marker: 255 138 61;
-    --brand-text: 255 138 61;
-    --accent: 255 138 61;
-    --accent-ink: 22 28 37;
-    --accent-soft: 74 45 26;
+    --canvas: 12 13 17;
+    --surface: 24 25 31;
+    --surface-2: 38 40 48;
+    --paper: 30 31 38;
+    --ink: 255 255 255;
+    --ink-muted: 199 202 212;
+    --line: 255 255 255;
+    --grid-line: 255 255 255;
+    --shadow-color: 0 0 0;
+    --accent: 255 232 22;
+    --accent-ink: 0 0 0;
+    --pink: 247 156 255;
+    --lime: 195 255 22;
+    --purple: 129 126 255;
+    --purple-sticker: 75 70 201;
+    --orange: 254 189 43;
+    --btn-bg: 255 232 22;
+    --btn-ink: 0 0 0;
+    --brand-text: 255 232 22;
   }
 
   html {
-    font-size: 17px;
+    font-size: 16px;
     scroll-behavior: smooth;
-    scroll-padding-top: 88px;
+    scroll-padding-top: 112px;
   }
 
   html.theme-changing *,
@@ -63,12 +75,12 @@
   h2,
   h3,
   h4 {
-    @apply font-display font-normal;
+    @apply font-normal;
   }
 
   ::selection {
-    background: rgb(var(--accent) / 0.28);
-    color: rgb(var(--ink));
+    background: rgb(var(--accent));
+    color: #000;
   }
 
   :focus-visible {
@@ -93,128 +105,207 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14;
   }
 
   .section-block {
-    @apply relative py-20 sm:py-24 lg:py-32;
+    @apply relative py-16 sm:py-24 lg:py-28;
+  }
+
+  /* TinkerHub's fixed faint grid-paper ground. */
+  .th-grid {
+    background-color: rgb(var(--canvas));
+    background-image:
+      linear-gradient(to right, rgb(var(--grid-line) / 0.075) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--grid-line) / 0.075) 1px, transparent 1px);
+    background-size: 43px 43px;
+    background-attachment: fixed;
+  }
+
+  /* Paper texture used behind cards and panels. */
+  .th-paper {
+    background-color: rgb(var(--paper));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    background-blend-mode: multiply;
+  }
+
+  html.dark .th-paper {
+    background-blend-mode: screen;
   }
 
   .eyebrow {
-    @apply font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-muted;
+    @apply font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-muted;
   }
 
-  .display {
-    @apply font-display font-normal leading-[0.95] tracking-[-0.035em];
+  .th-display {
+    @apply font-display uppercase leading-[0.88] tracking-[-0.02em];
   }
 
-  .display em {
-    @apply italic text-brand-text;
+  .th-serif {
+    @apply font-serif italic lowercase leading-[0.95] tracking-[-0.02em];
   }
 
-  .marker {
-    background-image: linear-gradient(
-      to bottom,
-      transparent 68%,
-      rgb(var(--marker) / 0.4) 68%,
-      rgb(var(--marker) / 0.4) 94%,
-      transparent 94%
-    );
+  .th-note {
+    @apply font-hand text-xl leading-none text-ink sm:text-2xl;
   }
 
-  .rule {
-    @apply h-px w-full bg-line/15;
+  .th-pixel {
+    @apply font-pixel uppercase leading-tight tracking-[0.02em];
   }
 
-  .card {
-    @apply border border-line/15 bg-surface;
+  /* TinkerHub's lime 'and' with a printed black keyline and hard offset shadow. */
+  .th-amp {
+    @apply font-serif lowercase;
+    color: rgb(var(--lime));
+    -webkit-text-stroke: 2px #000;
+    text-shadow: 5px 6px 0 #000;
   }
 
-  .chip {
-    @apply inline-flex items-center border border-line/15 px-2.5 py-1 font-sans text-[13px] font-semibold uppercase tracking-[0.12em] text-muted;
+  .th-rule {
+    @apply h-px w-full bg-line/25;
+  }
+
+  /* Hard-edged collage cards with offset ink shadows. */
+  .th-card {
+    @apply relative border-2 border-line bg-surface;
+    box-shadow: 4px 4px 0 rgb(var(--ink) / 0.9);
+  }
+
+  html.dark .th-card {
+    box-shadow: 4px 4px 0 rgb(var(--ink) / 0.35);
+  }
+
+  .th-tilt-left {
+    --tilt: -2deg;
+    rotate: var(--tilt);
+  }
+
+  .th-tilt-right {
+    --tilt: 2deg;
+    rotate: var(--tilt);
+  }
+
+  .th-sticker {
+    @apply inline-flex items-center justify-center border-2 border-line px-3 py-1 font-pixel text-[11px] uppercase tracking-[0.08em];
+    background: rgb(var(--accent));
+    color: #000;
+    box-shadow: 3px 3px 0 rgb(var(--ink) / 0.85);
+    animation: th-sticker-pulse 0.6s step-start infinite;
+  }
+
+  .th-sticker-pink {
+    background: rgb(var(--pink));
+  }
+
+  .th-sticker-lime {
+    background: rgb(var(--lime));
+  }
+
+  .th-sticker-green {
+    background: rgb(134 239 172);
+  }
+
+  .th-sticker-purple {
+    background: rgb(var(--purple-sticker));
+    color: #fff;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold transition-[filter,background-color] duration-200 hover:brightness-110 active:brightness-95;
-    background-color: rgb(var(--btn-bg));
+    @apply inline-flex items-center justify-center gap-2 border-2 border-line px-6 py-3 font-sans text-sm font-semibold uppercase tracking-[0.08em] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0;
+    background: rgb(var(--btn-bg));
     color: rgb(var(--btn-ink));
+    box-shadow: 3px 3px 0 rgb(var(--ink) / 0.25);
+  }
+
+  html.dark .btn-primary {
+    box-shadow: 3px 3px 0 rgb(var(--ink) / 0.35);
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 border border-line/25 px-6 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-accent hover:bg-surface-2 hover:text-brand-text;
+    @apply inline-flex items-center justify-center gap-2 border-2 border-line bg-surface px-6 py-3 font-sans text-sm font-semibold uppercase tracking-[0.08em] text-ink transition-colors duration-200 hover:bg-accent hover:text-black;
   }
 
-  /* Magic UI / React Bits inspired square grid pattern, without glow or blur. */
-  .grid-lines {
-    background-image:
-      linear-gradient(to right, rgb(var(--line) / 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--line) / 0.08) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: linear-gradient(to bottom, black, transparent 88%);
-    -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+  .th-arrow {
+    @apply inline-block transition-transform duration-200 ease-in-out;
   }
 
-  /* Print-style halftone used behind number plates and empty image slots. */
-  .halftone {
-    background-image: radial-gradient(rgb(var(--line) / 0.16) 1px, transparent 1px);
-    background-size: 7px 7px;
+  .group:hover .th-arrow,
+  a:hover .th-arrow,
+  button:hover .th-arrow {
+    transform: translate(4px, -4px);
   }
 
-  /* React Bits Noise pattern adapted as a subtle paper grain. */
-  .paper-grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-    opacity: 0.06;
-    mix-blend-mode: multiply;
-  }
-
-  html.dark .paper-grain {
-    mix-blend-mode: screen;
-    opacity: 0.05;
-  }
-
-  /* React Bits / Magic UI marquee, squared off and theme-aware. */
+  /* Continuous strips, borrowed from TinkerHub's NuxtMarquee bands. */
   .marquee-track {
-    animation: marquee 38s linear infinite;
+    animation: marquee 26s linear infinite;
+  }
+
+  .marquee-track-fast {
+    animation: marquee 16s linear infinite;
   }
 
   .marquee-pause:hover .marquee-track,
-  .marquee-pause:focus-within .marquee-track {
+  .marquee-pause:hover .marquee-track-fast,
+  .marquee-pause:focus-within .marquee-track,
+  .marquee-pause:focus-within .marquee-track-fast {
     animation-play-state: paused;
   }
 
-  .shiny-text {
-    background-image: linear-gradient(
-      100deg,
-      currentColor 30%,
-      rgb(var(--accent)) 48%,
-      currentColor 66%
-    );
-    background-size: 220% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: sheen 5s ease-in-out infinite;
+  .th-band {
+    @apply flex w-max items-center border-y-2 border-line;
   }
 
-  .number-ticker {
-    font-variant-numeric: tabular-nums;
+  .th-band-yellow {
+    background: rgb(var(--accent));
+    color: #000;
   }
 
-  /* Aceternity / Magic UI spotlight reduced to a square border cursor. */
-  .spotlight-card {
-    @apply relative border border-line/15 bg-surface transition-colors duration-300 hover:border-accent/60;
+  .th-band-pink {
+    background: rgb(var(--pink));
+    color: #000;
   }
 
-  .spotlight-marker {
-    @apply pointer-events-none absolute left-0 top-0 h-3 w-3 border border-accent opacity-0 transition-opacity duration-200;
+  .th-band-lime {
+    background: rgb(var(--lime));
+    color: #000;
   }
 
-  .spotlight-card:hover .spotlight-marker {
-    @apply opacity-100;
+  .th-band-dark {
+    background: #000;
+    color: #fff;
   }
 
-  /* Editorial image hover: photos stay in full colour at all times. */
+  /* Header flip label: two faces on the same 4s rotation. */
+  .flip-container {
+    position: relative;
+    display: inline-block;
+    height: 1.15em;
+    min-width: 7.5rem;
+    perspective: 500px;
+    vertical-align: middle;
+  }
+
+  .flip-text {
+    @apply absolute inset-0 flex items-center justify-start whitespace-nowrap bg-canvas font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink;
+    backface-visibility: hidden;
+  }
+
+  .flip-text-one {
+    animation: th-flip-one 4s infinite;
+  }
+
+  .flip-text-two {
+    animation: th-flip-two 4s infinite;
+  }
+
+  /* Number plates and empty image slots keep the halftone printing feel. */
+  .halftone {
+    background-image: radial-gradient(rgb(var(--line) / 0.28) 1.5px, transparent 1.5px);
+    background-size: 8px 8px;
+  }
+
+  /* Photos stay in full colour; only the frame moves. */
   .image-hover {
     @apply relative overflow-hidden bg-surface-2;
   }
@@ -225,27 +316,7 @@
 
   .image-hover:hover img,
   .group:hover .image-hover img {
-    transform: translate3d(0, -8px, 0);
-  }
-
-  .image-hover::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    z-index: 30;
-    pointer-events: none;
-    background: rgb(var(--accent));
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 320ms cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-
-  .image-hover:hover::after,
-  .group:hover .image-hover::after {
-    transform: scaleX(1);
+    transform: translate3d(0, -8px, 0) scale(1.03);
   }
 
   .text-balance {
@@ -259,6 +330,128 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* TinkerHub's full-screen white preloader with the gold spinner. */
+  .th-preloader {
+    @apply fixed inset-0 z-[200] flex items-center justify-center bg-white px-6 text-black;
+    transition: opacity 350ms ease, visibility 350ms ease;
+  }
+
+  .th-preloader-exit {
+    @apply pointer-events-none invisible opacity-0;
+  }
+
+  .th-preloader-orbit {
+    animation: th-spin 5s linear infinite;
+  }
+
+  .th-preloader-dot {
+    @apply absolute left-1/2 top-1/2 h-2.5 w-2.5 bg-[#f4c761] md:h-4 md:w-4;
+    transform-origin: center;
+  }
+
+  .th-spinner {
+    animation: th-spin 1s ease-in-out infinite;
+    border: 5px solid rgb(244 199 97 / 0.3);
+    border-radius: 50%;
+    border-top-color: #f4c761;
+  }
+
+  /* Pinned full-viewport stage used by the sky and action-plan sections. */
+  .th-pin {
+    position: relative;
+    height: var(--pin-height, 220vh);
+  }
+
+  .th-pin-inner {
+    --pin-progress: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  @supports not (height: 100svh) {
+    .th-pin-inner {
+      height: 100vh;
+    }
+  }
+
+  .th-sky {
+    background:
+      radial-gradient(circle at 18% 22%, rgb(255 255 255 / 0.9) 0 8%, transparent 9%),
+      linear-gradient(180deg, rgb(219 234 254) 0%, rgb(244 199 97 / 0.35) 46%, rgb(247 156 255 / 0.4) 100%),
+      rgb(var(--surface));
+  }
+
+  html.dark .th-sky {
+    background:
+      radial-gradient(circle at 18% 22%, rgb(255 255 255 / 0.16) 0 8%, transparent 9%),
+      linear-gradient(180deg, rgb(30 38 49) 0%, rgb(74 45 26) 46%, rgb(57 36 67) 100%),
+      rgb(var(--surface));
+  }
+
+  /* Swiper-style carousel surfaces: 3D paper cards, flat slides, and a sphere ring. */
+  .th-carousel-viewport {
+    perspective: 1200px;
+    overflow: hidden;
+  }
+
+  .th-carousel-slide {
+    transition:
+      transform 500ms cubic-bezier(0.22, 0.75, 0.25, 1),
+      opacity 400ms ease;
+    backface-visibility: hidden;
+  }
+
+  /* Campus-directory rule: a square lime bar grows on hover or keyboard focus. */
+  .th-directory-row {
+    @apply relative border-b-2 border-line/20;
+  }
+
+  .th-directory-row::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: rgb(var(--lime));
+  }
+
+  .th-directory-row:is(:hover, :focus-within)::after {
+    animation: th-expand 420ms cubic-bezier(0.22, 0.75, 0.25, 1) forwards;
+  }
+
+  /* Event-detail ledger, matching TinkerHub's hairline-separated facts. */
+  .th-detail-row {
+    @apply flex items-baseline justify-between gap-4 border-b-2 border-line/15 py-2 font-mono text-[11px] uppercase tracking-[0.08em];
+  }
+
+  .th-detail-row:last-child {
+    @apply border-b-0;
+  }
+
+  .th-spin-square {
+    animation: th-spin 1s linear infinite;
+  }
+
+  .th-spin-square-slow {
+    animation: th-spin 4s linear infinite reverse;
+  }
+
+  /* Blue fact panel from event-detail templates; still square and hard-edged. */
+  .th-info-callout {
+    @apply flex items-center gap-3 border-l-4 border-line px-4 py-3 text-sm leading-relaxed;
+    background: rgb(232 245 254);
+    color: #0b1a2b;
+  }
+
+  html.dark .th-info-callout {
+    background: rgb(24 46 64);
+    color: rgb(226 240 252);
+  }
 }
 
 @keyframes marquee {
@@ -270,13 +463,78 @@
   }
 }
 
-@keyframes sheen {
+@keyframes th-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes th-expand {
+  from {
+    width: 0;
+  }
+  to {
+    width: 5rem;
+  }
+}
+
+@keyframes th-number-pop {
   0%,
   100% {
-    background-position: 180% 0;
+    transform: scale(1);
   }
   50% {
-    background-position: -80% 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes th-sticker-pulse {
+  0%,
+  100% {
+    transform: rotate(var(--tilt, 0deg)) scale(1);
+  }
+  50% {
+    transform: rotate(calc(var(--tilt, 0deg) + 4deg)) scale(0.92);
+  }
+}
+
+@keyframes th-flip-one {
+  0%,
+  25% {
+    transform: rotateX(0) translateY(0);
+  }
+  50%,
+  75% {
+    transform: rotateX(-180deg) translateY(16px);
+  }
+  100% {
+    transform: rotateX(-360deg) translateY(0);
+  }
+}
+
+@keyframes th-flip-two {
+  0%,
+  25% {
+    transform: rotateX(180deg) translateY(16px);
+  }
+  50%,
+  75% {
+    transform: rotateX(0) translateY(0);
+  }
+  100% {
+    transform: rotateX(-180deg) translateY(16px);
+  }
+}
+
+@media (max-width: 767px) {
+  .th-pin {
+    height: auto;
+  }
+
+  .th-pin-inner {
+    position: relative;
+    height: auto;
+    overflow: visible;
   }
 }
 
@@ -288,5 +546,15 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .th-pin {
+    height: auto;
+  }
+
+  .th-pin-inner {
+    position: relative;
+    height: auto;
+    overflow: visible;
   }
 }
