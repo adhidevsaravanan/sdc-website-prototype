@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '../layout/SectionHeading';
+import { asset } from '../../utils/assets';
 
 const notes = [
   {
@@ -48,7 +49,7 @@ export function About() {
             <div className="th-card th-tilt-left">
               <div className="image-hover relative aspect-[4/5] border-b-2 border-line">
                 <img
-                  src="/assets/team-2.jpg"
+                  src={asset('/assets/team-2.jpg')}
                   alt="Members of the Student Developers Cell"
                   className="h-full w-full object-cover"
                 />

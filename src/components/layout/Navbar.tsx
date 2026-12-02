@@ -3,6 +3,7 @@ import { Menu, X, Moon, Sun, ArrowUpRight, Plus } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTheme } from '../../hooks/useTheme';
 import { useDialog } from '../../hooks/useDialog';
+import { asset } from '../../utils/assets';
 import { MagnetButton } from '../reactbits/MagnetButton';
 import { FlipText } from '../ui/FlipText';
 import { MarqueeStrip } from '../ui/MarqueeStrip';
@@ -76,14 +77,14 @@ export function Navbar() {
         <div className="container-page">
           <nav className="flex h-[62px] items-center justify-between gap-4" aria-label="Main navigation">
             <a
-              href="/"
+              href={import.meta.env.BASE_URL}
               onClick={event => {
                 event.preventDefault();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="group flex flex-none items-center gap-2.5"
             >
-              <img src="/assets/logo.png" alt="" className="h-8 w-auto" />
+              <img src={asset('/assets/logo.png')} alt="" className="h-8 w-auto" />
               <span className="font-display text-2xl uppercase leading-none tracking-tight">
                 SDC<span className="text-accent">.</span>
               </span>

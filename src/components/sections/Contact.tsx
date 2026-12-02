@@ -3,6 +3,7 @@ import { WhatsappIcon, InstagramIcon, LinkedinIcon } from '../icons/SocialIcons'
 import { SectionHeading } from '../layout/SectionHeading';
 import { MarqueeStrip } from '../ui/MarqueeStrip';
 import { MagnetButton } from '../reactbits/MagnetButton';
+import { asset } from '../../utils/assets';
 
 const links = [
   {
@@ -87,7 +88,7 @@ export function Contact() {
           <div className="lg:col-span-5">
             <div className="th-card th-tilt-left flex min-h-[380px] flex-col justify-between overflow-hidden bg-black p-8 text-white sm:p-10">
               <img
-                src="/assets/logo.png"
+                src={asset('/assets/logo.png')}
                 alt=""
                 className="pointer-events-none absolute -bottom-10 -right-8 h-56 w-auto opacity-10"
               />

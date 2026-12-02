@@ -2,24 +2,25 @@ import { eventsSnapshot } from '../../data/eventsSnapshot';
 import { SectionHeading } from '../layout/SectionHeading';
 import { StoryCarousel } from '../ui/Carousels';
 import type { StorySlide } from '../ui/Carousels';
+import { asset } from '../../utils/assets';
 
 const stories: StorySlide[] = [
   {
-    image: '/assets/team-1.jpg',
+    image: asset('/assets/team-1.jpg'),
     kicker: 'From the room · July 2025',
     title: 'The beginning',
     meta: eventsSnapshot[0].title,
     body: eventsSnapshot[0].description,
   },
   {
-    image: '/assets/team-2.jpg',
+    image: asset('/assets/team-2.jpg'),
     kicker: 'From the room · July 2025',
     title: 'A first crowd',
     meta: `${eventsSnapshot[1].title} · ${eventsSnapshot[1].tags?.join(' / ')}`,
     body: eventsSnapshot[1].description,
   },
   {
-    image: '/assets/team-1.jpg',
+    image: asset('/assets/team-1.jpg'),
     kicker: 'From the room · July 2025',
     title: 'Problems worth solving',
     meta: eventsSnapshot[2].title,

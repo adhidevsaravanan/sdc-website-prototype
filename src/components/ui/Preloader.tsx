@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
+import { asset } from '../../utils/assets';
 
 type Phase = 'show' | 'leaving' | 'gone';
 
@@ -97,7 +98,7 @@ export function Preloader() {
 
           <div className="relative my-8 flex h-24 w-24 items-center justify-center border-2 border-black bg-[#febd2b] shadow-[4px_4px_0_#000] sm:h-32 sm:w-32">
             <img
-              src="/assets/logo.png"
+              src={asset('/assets/logo.png')}
               alt=""
               className="h-16 w-16 object-contain sm:h-20 sm:w-20"
             />

@@ -5,6 +5,7 @@ import { tracksData } from '../../data/tracksData';
 import { MagnetButton } from '../reactbits/MagnetButton';
 import { MarqueeStrip } from '../ui/MarqueeStrip';
 import { NumberTicker } from '../ui/NumberTicker';
+import { asset } from '../../utils/assets';
 
 const communityLink = 'https://chat.whatsapp.com/EKl8yJvsfxgG41yllfgRNH';
 
@@ -27,7 +28,7 @@ export function Hero() {
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <div className="mb-7 flex flex-wrap items-center gap-3">
-              <img src="/assets/logo.png" alt="" className="h-9 w-auto" />
+              <img src={asset('/assets/logo.png')} alt="" className="h-9 w-auto" />
               <span className="th-sticker th-sticker-pink">EST. 2025</span>
               <span className="font-hand text-2xl leading-none text-muted sm:text-3xl">
                 a place to learn out loud
@@ -87,7 +88,7 @@ export function Hero() {
               <div className="th-card th-tilt-left">
                 <div className="image-hover relative aspect-[4/5] border-b-2 border-line">
                   <img
-                    src="/assets/team-1.jpg"
+                    src={asset('/assets/team-1.jpg')}
                     alt="SDC students at a campus event"
                     className="h-full w-full object-cover"
                   />
@@ -100,7 +101,7 @@ export function Hero() {
 
               <div className="th-card th-tilt-right absolute -bottom-10 -left-4 aspect-[4/3] w-1/2 border-4 border-canvas sm:-left-8">
                 <img
-                  src="/assets/team-2.jpg"
+                  src={asset('/assets/team-2.jpg')}
                   alt="SDC members collaborating"
                   className="h-full w-full object-cover"
                 />

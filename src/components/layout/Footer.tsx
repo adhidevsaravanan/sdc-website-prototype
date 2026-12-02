@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { InstagramIcon, LinkedinIcon, WhatsappIcon } from '../icons/SocialIcons';
 import { MarqueeStrip } from '../ui/MarqueeStrip';
+import { asset } from '../../utils/assets';
 
 const socials = [
   { icon: InstagramIcon, href: 'https://www.instagram.com/sdc_cit/', label: 'Instagram' },
@@ -37,7 +38,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <div className="flex items-start gap-4">
-              <img src="/assets/logo.png" alt="" className="mt-1 h-14 w-auto" />
+              <img src={asset('/assets/logo.png')} alt="" className="mt-1 h-14 w-auto" />
               <div>
                 <p className="font-display text-6xl uppercase leading-none sm:text-7xl">
                   SDC<span className="text-accent">.</span>
